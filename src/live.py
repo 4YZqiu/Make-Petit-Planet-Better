@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 from ctypes import wintypes as wt
 import os
+from pathlib import Path
 import sys
 import tkinter as tk
 from PIL import ImageTk
@@ -359,10 +360,14 @@ class Panel:
 
 def main():
     dpi_setup()
+    # Group the desktop window separately from the Python interpreter.
+    ct.windll.shell32.SetCurrentProcessExplicitAppUserModelID("4YZqiu.MPPB.Desktop")
     if "--setup-test" not in sys.argv:
         configure_log(ROOT / "logs")
     LOG.info("MPPB %s 启动", VERSION)
     root = tk.Tk()
+    icon = Path(__file__).resolve().parents[1] / "assets/mppb.ico"
+    root.iconbitmap(default=str(icon))
     def report(kind, exc, tb):
         LOG.error("界面错误", exc_info=(kind, exc, tb))
     root.report_callback_exception = report

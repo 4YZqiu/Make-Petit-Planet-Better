@@ -2,6 +2,7 @@
 import argparse
 import filecmp
 import json
+import os
 from importlib.metadata import distribution
 from pathlib import Path
 import shutil
@@ -38,6 +39,7 @@ def copy_licenses(project, staged):
 
 def build(clean=False):
     project = Path(__file__).resolve().parent
+    icon = project / "assets/mppb.ico"
     private = project / "assets/private"
     source = private / "wiki"
     manifest = source / "catalog.json"
@@ -51,6 +53,7 @@ def build(clean=False):
     dest = project / "dist/MPPB"
     with tempfile.TemporaryDirectory(dir=build_root) as tmp:
         subprocess.run([sys.executable, "-m", "PyInstaller", "--windowed", "--onedir",
+                        "--icon", str(icon), "--add-data", f"{icon}{os.pathsep}assets",
                         "--name", "MPPB", "--noupx", "--specpath", str(build_root),
                         "--workpath", str(build_root / "work"), "--distpath", tmp,
                         str(project / "launcher.py")], cwd=project, check=True)
