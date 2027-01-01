@@ -8,6 +8,43 @@ if sys.platform == "win32":
 
 @unittest.skipUnless(sys.platform == "win32", "Windows panel")
 class LiveTests(unittest.TestCase):
+    def test_tip_allows_recording(self):
+        import ctypes as ct
+        from src.live import Tip, user
+        tip = Tip()
+        try:
+            affinity = ct.c_uint()
+            self.assertTrue(user.GetWindowDisplayAffinity(
+                ct.c_void_p(tip.hwnd), ct.byref(affinity)))
+            self.assertEqual(affinity.value, 0)
+        finally:
+            tip.close()
+
+    def test_overlay_clear_of_capture_strip(self):
+        for height in (720, 1080, 1440, 1600, 2160):
+            x, y = -2560, -180
+            screen = (x, y, x+2560, y+height)
+            box = (2370, int(.86*height), 2520, int(.96*height))
+            for mode in MODES:
+                points = [anchor(mode, screen, box, (x+2490, y+row), (442, 76))
+                          for row in (box[1], box[3]-1)]
+                for left, top in points:
+                    self.assertLess(top+76, y+int(.82*height))
+                    self.assertLessEqual(left+442, screen[2])
+                if mode == MODES[1]:
+                    self.assertLess(points[0][1], points[1][1])
+
+    def test_follow_distance_at_1600p(self):
+        screen = (0, 0, 2560, 1600)
+        box = (1488, 1379, 1648, 1542)
+        for row, expected_bottom in [(1379, 1252), (1460, 1279), (1541, 1306)]:
+            x, y = anchor(MODES[1], screen, box, (1560, row), (442, 76))
+            self.assertEqual((x, y+76), (1580, expected_bottom))
+
+    def test_tiny_window_hides_tip(self):
+        self.assertIsNone(anchor(MODES[0], (0, 0, 600, 60),
+                                 (80, 50, 90, 58), (82, 54), (200, 52)))
+
     def test_anchor(self):
         for mode in MODES:
             for offset in (0, -2560):

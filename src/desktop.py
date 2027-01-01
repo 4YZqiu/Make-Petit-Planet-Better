@@ -6,7 +6,7 @@ import os
 import tkinter as tk
 from PIL import Image, ImageDraw, ImageTk
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 LOG = logging.getLogger("mppb")
 BG, INK, GREEN = "#faf7ee", "#42382c", "#246953"
 FACE = "Microsoft YaHei UI"

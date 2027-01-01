@@ -69,6 +69,10 @@ def cursor():
     return None
 
 
+def capture_top(screen):
+    return screen[1] + int(.82 * (screen[3] - screen[1]))
+
+
 def anchor(mode, screen, box, mouse, size):
     x, y, right, bottom = screen
     l, t, r, b = box
@@ -79,12 +83,19 @@ def anchor(mode, screen, box, mouse, size):
     if mode == MODES[0]:
         left, top = x+(l+r-w)//2, y+t-h-gap
     elif mode == MODES[1]:
-        left, top = mouse[0]+gap, mouse[1]-h-gap
+        left = mouse[0]+gap
+        # Retain vertical tracking within the card instead of pinning Y.
+        top = capture_top(screen) - h - gap//3 - (y+b-1-mouse[1])//3
         if left+w > right:
             left = mouse[0]-gap-w
     else:
         left, top = right-w-gap, y+gap
-    return max(x, min(left, right-w)), max(y, min(top, bottom-h))
+    # Keep the entire overlay above our capture strip, even when the mouse
+    # crosses cards between two frames. No system-wide capture exclusion.
+    ceiling = capture_top(screen) - h - 2
+    if ceiling < y or w > right-x:
+        return None
+    return max(x, min(left, right-w)), max(y, min(top, ceiling))
 
 
 class Tip:
@@ -94,8 +105,6 @@ class Tip:
                            0, 0, 1, 1, None, None, None, None)
         if not self.hwnd:
             raise ct.WinError(ct.get_last_error())
-        # A layered window can still appear in GDI captures on Windows 11.
-        self.excluded = bool(user.SetWindowDisplayAffinity(ptr(self.hwnd), 0x11))
         self.settings = Settings()
         self.image = None
         self.last = None
@@ -106,8 +115,6 @@ class Tip:
             self.last = None
 
     def draw(self, mode, screen, box, mouse, entry):
-        if not self.excluded:
-            mode = MODES[2]
         image = render(entry, self.settings, screen[3]-screen[1])
         size = image.size
         point = anchor(mode, screen, box, mouse, size)
@@ -138,7 +145,7 @@ def recognize(target, screen, mouse, catalog):
     h = bottom-y
     radius = int(.16*h)
     left = max(x, mouse[0]-radius)
-    top = y+int(.82*h)
+    top = capture_top(screen)
     if active() != target:
         return None
     strip = grab((left, top, min(right, mouse[0]+radius), bottom))
@@ -319,7 +326,7 @@ class Panel:
         screen = bounds(self.target[0]) if focused else None
         mouse = cursor()
         if not screen or not mouse or not (screen[0] <= mouse[0] < screen[2] and
-                screen[1]+.82*(screen[3]-screen[1]) <= mouse[1] < screen[3]):
+                capture_top(screen) <= mouse[1] < screen[3]):
             self.screen = self.current = None
             self.next_scan = 0
             self.tip.hide()

@@ -71,9 +71,9 @@ class DesktopTests(TestCase):
 
     def test_log_hint_by_version(self):
         from src.desktop import log_hint
-        self.assertIn("不写入游戏画面或鼠标坐标", log_hint("0.2.1-dev"))
-        self.assertNotIn("不写入", log_hint("0.2.1"))
-        self.assertIn("仅保存在本机", log_hint("0.2.1"))
+        self.assertIn("不写入游戏画面或鼠标坐标", log_hint("0.2.2-dev"))
+        self.assertNotIn("不写入", log_hint("0.2.2"))
+        self.assertIn("仅保存在本机", log_hint("0.2.2"))
 
     def test_flower_quality_palette(self):
         from src.appearance import COLORS

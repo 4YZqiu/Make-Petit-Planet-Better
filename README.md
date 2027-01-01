@@ -13,9 +13,11 @@
 
 ![MPPB 花卉提示设置面板](docs/images/panel.png)
 
-## Windows 免安装版 · v0.2.1
+## Windows 免安装版 · v0.2.2
 
-1. 前往 [Releases](https://github.com/4YZqiu/Make-Petit-Planet-Better/releases)，选择 `MPPB-v0.2.1-Windows-x64.zip`。页面中的 Source code 是源码包。
+本版修复了提示窗可能导致 NVIDIA App 桌面录制中断的问题，并调整了“跟随鼠标”模式的提示位置。录制整个桌面时，花名提示也可能出现在视频中。升级后请完全退出旧版，再启动新版。
+
+1. 前往 [Releases](https://github.com/4YZqiu/Make-Petit-Planet-Better/releases)，选择 `MPPB-v0.2.2-Windows-x64.zip`。页面中的 Source code 是源码包。
 2. 将整个压缩包解压到有写入权限的目录，保留 `_internal`，双击 `MPPB.exe`。无需另装 Python。
 3. 确认有权使用相关素材后，点击“从 BWIKI 建立图鉴”。下载中断可以重试。也可以选择“稍后再说”，使用[自备模板](docs/development.md#自备模板)。
 4. 打开游戏建设模式的植物分类，选择花卉。在 MPPB 点击“绑定前台游戏并启动”，5 秒内切回游戏，将鼠标移到花格上。
@@ -67,7 +69,7 @@ py -3.14 -m venv .venv
 
 ## 网络与隐私
 
-以下说明适用于本仓库发布的 v0.2.1 Windows 客户端。
+以下说明适用于本仓库发布的 v0.2.2 Windows 客户端。
 
 | 场景 | 程序会做什么 |
 | --- | --- |
