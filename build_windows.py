@@ -1,0 +1,64 @@
+"""Create a local Windows folder. Only copy referenced icons and catalog metadata."""
+import filecmp
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+def copy_changed(src, dst):
+    # Windows locks loaded DLLs, even if their contents have not changed.
+    if Path(dst).is_file() and filecmp.cmp(src, dst, shallow=False):
+        return dst
+    return shutil.copy2(src, dst)
+
+
+def build():
+    project = Path(__file__).resolve().parent
+    private = project / "assets/private"
+    source = private / "wiki"
+    manifest = source / "catalog.json"
+    entries = json.loads(manifest.read_text(encoding="utf-8-sig"))
+    files = {name for item in entries.values() for name in item["templates"]}
+    if not files or any(Path(n).name != n or not n.endswith(".png") for n in files):
+        raise ValueError("Expected local PNG filenames")
+    build_root = project / "build"
+    build_root.mkdir(exist_ok=True)
+    dest = project / "dist/MPPB"
+    with tempfile.TemporaryDirectory(dir=build_root) as tmp:
+        subprocess.run([sys.executable, "-m", "PyInstaller", "--windowed", "--onedir",
+                        "--name", "MPPB", "--noupx", "--specpath", str(build_root),
+                        "--workpath", str(build_root / "work"), "--distpath", tmp,
+                        str(project / "launcher.py")], cwd=project, check=True)
+        staged = Path(tmp) / "MPPB"
+        try:
+            shutil.copytree(staged, dest, dirs_exist_ok=True, copy_function=copy_changed)
+        except shutil.Error as exc:
+            if "WinError 32" not in str(exc):
+                raise
+            previous = dest / "assets/private"
+            dest = Path(tempfile.mkdtemp(prefix="MPPB-", dir=dest.parent))
+            shutil.copytree(staged, dest, dirs_exist_ok=True)
+            for name in ("settings.json", "modules.json"):
+                if (previous / name).exists():
+                    (dest / "assets/private").mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(previous / name, dest / "assets/private" / name)
+    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
+        copy_changed(project / name, dest / name)
+    user = dest / "assets/private"
+    wiki = user / "wiki"
+    wiki.mkdir(parents=True, exist_ok=True)
+    for name in sorted(files):
+        shutil.copyfile(source / name, wiki / name)
+    shutil.copyfile(manifest, wiki / "catalog.json")
+    if (private / "settings.json").exists() and not (user / "settings.json").exists():
+        shutil.copyfile(private / "settings.json", user / "settings.json")
+    exe = dest / "MPPB.exe"
+    subprocess.run([str(exe), "--self-test"], check=True, timeout=60)
+    print(exe, len(entries), "entries")
+
+
+if __name__ == "__main__":
+    build()

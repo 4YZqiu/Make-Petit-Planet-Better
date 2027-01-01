@@ -1,0 +1,25 @@
+# Local workspace and private data
+/.local/
+/.transfer/
+/assets/private/
+/AGENTS.md
+/docs/status.md
+/deploy.py
+.env
+.env.*
+*.log
+
+# Environments, caches and packaging
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.spec
+*.bundle
+*.zip
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
