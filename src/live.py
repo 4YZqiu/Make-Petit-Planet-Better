@@ -10,6 +10,7 @@ from PIL import ImageTk
 
 from .appearance import ROOT, MODES, STYLES, OPTIONS, Settings, render
 from .capture import grab, paint
+from .catalog_setup import CatalogSetup
 from .desktop import Desktop, LOG, VERSION, Switch, configure_log
 from .flowers import identify
 from .hover import bar_box, load_catalog
@@ -171,7 +172,16 @@ class Panel:
         self.build_controls()
         self.desktop.overview()
         self.refresh(save=False)
+        self.setup = None
+        if not (ROOT / "wiki/catalog.json").is_file():
+            self.show_setup()
         root.protocol("WM_DELETE_WINDOW", self.close)
+
+    def show_setup(self):
+        if self.setup is None:
+            self.setup = CatalogSetup(self.desktop, ROOT / "wiki", self.pool)
+        else:
+            self.desktop.select(self.setup.title)
 
     def build_controls(self):
         bg, ink = "#faf7ee", "#42382c"
@@ -267,13 +277,16 @@ class Panel:
             self.status.set("请先在模块管理中启用花卉提示")
             return
         self.stop()
+        if self.catalog is None and not (ROOT / "wiki/catalog.json").is_file():
+            self.show_setup()
+            return
         try:
             if self.catalog is None:
                 self.catalog = load_catalog(ROOT / "wiki/catalog.json")
                 LOG.info("已加载 %d 个花卉条目", len(self.catalog[1]))
-        except (OSError, ValueError, KeyError, TypeError) as exc:
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             LOG.exception("图鉴加载失败")
-            self.stop(f"图鉴加载失败，请检查 assets/private/wiki/catalog.json。{exc}")
+            self.stop("图鉴异常。请备份并移走 wiki 文件夹，重启后重新建立。")
             return
         self.status.set("请在 5 秒内切回游戏")
         LOG.info("等待绑定前台窗口")
@@ -336,6 +349,8 @@ class Panel:
 
     def close(self):
         self.stop()
+        if self.setup:
+            self.setup.cancel.set()
         self.pool.shutdown(wait=False, cancel_futures=True)
         self.tip.close()
         LOG.info("MPPB 已退出")
@@ -344,13 +359,18 @@ class Panel:
 
 def main():
     dpi_setup()
-    configure_log(ROOT / "logs")
+    if "--setup-test" not in sys.argv:
+        configure_log(ROOT / "logs")
     LOG.info("MPPB %s 启动", VERSION)
     root = tk.Tk()
     def report(kind, exc, tb):
         LOG.error("界面错误", exc_info=(kind, exc, tb))
     root.report_callback_exception = report
     panel = Panel(root)
+    if "--setup-test" in sys.argv:
+        ready = panel.setup is not None and panel.setup.job is None
+        panel.close()
+        raise SystemExit(0 if ready else 1)
     if "--self-test" in sys.argv:
         root.withdraw()
         try:

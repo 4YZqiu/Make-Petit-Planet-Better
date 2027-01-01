@@ -58,14 +58,16 @@
 
 ## 本地构建
 
-关闭旧版程序，确认本地图鉴可用，再运行以下命令。
+首次引导的测试版使用独立输出目录，无需预先建立图鉴。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
-.\.venv\Scripts\python.exe build_windows.py
+.\.venv\Scripts\python.exe build_windows.py --clean
 ```
 
-构建脚本会调用 PyInstaller，复制图鉴清单和引用的图标，再运行 EXE 自检。默认输出为 `dist/MPPB/MPPB.exe`。如果目标文件被占用，请以终端最后显示的目录为准。移动时保留整个文件夹，包括 _internal 和 assets。
+带 `--clean` 时输出到新的 `dist/MPPB-clean-*/MPPB` 目录，验证首次引导可以打开，不复制个人配置或图鉴。运行后会生成本机数据，分发前请重新干净构建并核查依赖许可。
+
+自用构建可省略 `--clean`，需先关闭旧版程序，确认本地图鉴可用。构建脚本会调用 PyInstaller，复制图鉴清单和引用的图标，再运行 EXE 自检。默认输出为 `dist/MPPB/MPPB.exe`。如果目标文件被占用，请以终端最后显示的目录为准。移动时保留整个文件夹，包括 _internal 和 assets。
 
 打包版与源码版分别保存配置和日志。停用模块会解除绑定，重新启用后需再次手动绑定。运行日志位于各自的 `assets/private/logs`，每份上限 512 KiB，最多保留三份历史文件。程序不在日志中记录截图或鼠标坐标。
 

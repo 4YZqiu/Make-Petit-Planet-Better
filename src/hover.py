@@ -60,8 +60,12 @@ def lookup(image, catalog, entries):
 
 def load_catalog(path):
     entries = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(entries, dict) or not entries:
+        raise ValueError("Empty or invalid catalog")
     samples = []
     for label, entry in entries.items():
+        if not isinstance(entry.get("templates"), list) or not entry["templates"]:
+            raise ValueError("Missing templates")
         for filename in entry["templates"]:
             with Image.open(path.parent / filename) as im:
                 sample = features(im)

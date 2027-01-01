@@ -4,6 +4,15 @@
 
 ![MPPB 花卉提示设置面板](docs/images/panel.png)
 
+## Windows 免安装版 · v0.2.1
+
+1. 前往 [Releases](https://github.com/4YZqiu/Make-Petit-Planet-Better/releases)，选择 `MPPB-v0.2.1-Windows-x64.zip`。页面中的 Source code 是源码包。
+2. 将整个压缩包解压到有写入权限的目录，保留 `_internal`，双击 `MPPB.exe`。无需另装 Python。
+3. 确认有权使用相关素材后，点击“从 BWIKI 建立图鉴”。下载中断可以重试。也可以选择“稍后再说”，使用[自备模板](docs/development.md#自备模板)。
+4. 打开游戏建设模式的植物分类，选择花卉。在 MPPB 点击“绑定前台游戏并启动”，5 秒内切回游戏，将鼠标移到花格上。
+
+从旧版升级时建议解压到新目录。退出程序后，可将自己的 `assets/private/wiki` 整个文件夹复制到新版相同位置，保留原始备份。已建好图鉴的用户可以离线识别。
+
 ## 使用与共享
 
 本项目的原创代码和文档采用 [PolyForm Noncommercial License 1.0.0](LICENSE)。**源码可见，限非商业使用。** 未经另行授权，不得销售软件、收费分发或将其用于商业服务。具体允许的用途与组织范围以[官方条款](https://polyformproject.org/licenses/noncommercial/1.0.0)为准。
@@ -36,21 +45,14 @@ py -3.14 -m venv .venv
 
 仓库不附带游戏素材。可使用[自备模板](docs/development.md#自备模板)，或在确认可使用相关素材后，从星布谷地 BWIKI 的[植物](https://wiki.biligame.com/xbgd/植物)和[种植材料筛选](https://wiki.biligame.com/xbgd/种植材料筛选)建立本地缓存。感谢 Wiki 编辑者整理数据。
 
-```powershell
-$root = 'assets/private/wiki'
-New-Item -ItemType Directory -Force $root | Out-Null
-Invoke-WebRequest -UseBasicParsing 'https://wiki.biligame.com/xbgd/%E6%A4%8D%E7%89%A9' -OutFile "$root/page.html"
-Invoke-WebRequest -UseBasicParsing 'https://wiki.biligame.com/xbgd/%E7%A7%8D%E6%A4%8D%E6%9D%90%E6%96%99%E7%AD%9B%E9%80%89' -OutFile "$root/mat.html"
-.\.venv\Scripts\python.exe -m src.wiki_import $root
-.\.venv\Scripts\python.exe -m src.live --self-test
-```
+双击 `start.cmd`，或在已解压的 Windows 版目录中运行 `MPPB.exe`。首次启动时选择“从 BWIKI 建立图鉴”，等待进度完成后点击“完成并返回”。下载期间可以取消，重试会复用已保存的有效图标。选择“稍后再说”可先查看设置，之后可从侧栏“本地图鉴”继续。
 
-首次从 Wiki 建库需要联网。下载中断时可重跑导入命令，已缓存的图标会复用。页面结构变化可能影响导入。识别时无需联网。
+已有图鉴时跳过引导。识别无需联网。若图鉴损坏，请先关闭程序，把 `assets/private/wiki` 文件夹移到其他位置作为备份，再重新启动。页面结构变化或访问受限可能影响导入。
 
 ### 3. 绑定游戏
 
 1. 在游戏中进入建设模式的植物分类，选择花卉。
-2. 双击 `start.cmd`，在“花卉提示”页选择外观和位置。
+2. 在“花卉提示”页选择外观和位置。
 3. 点击“绑定前台游戏并启动”，在 **5 秒内切回游戏**。倒计时结束时绑定当前前台窗口，程序不会自动核对游戏名称。
 4. 将鼠标移进完整的白色高亮框。需要停止时点击“暂停并解除绑定”，也可以在“模块管理”停用花卉提示。游戏重启后请重新绑定。
 

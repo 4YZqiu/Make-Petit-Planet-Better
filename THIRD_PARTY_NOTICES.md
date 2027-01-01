@@ -12,6 +12,13 @@ MPPB 为非官方独立项目，与《星布谷地》的开发商、发行商及
 
 可选的本地图鉴导入器使用星布谷地 BWIKI 的[植物](https://wiki.biligame.com/xbgd/植物)及[种植材料筛选](https://wiki.biligame.com/xbgd/种植材料筛选)页面。感谢资料整理者。公开源码不包含从这些页面获取的图标、页面快照或图鉴缓存。使用相关内容前请自行确认适用条款。
 
+## Windows x64 发行包
+
+v0.2.1 的 `licenses` 目录附有 Python、Tcl、Tk、OpenSSL、NumPy、Pillow 和 PyInstaller 随附的许可文本。第三方组件分别适用其自身条款。此版本使用 Python 3.14.4、Tcl/Tk 8.6.15、OpenSSL 3.0.19、NumPy 2.4.6、Pillow 12.2.0 和 PyInstaller 6.22.3。Python 运行时使用 Windows 运行库。
+
+- [Tcl 8.6.15 许可原文](https://github.com/tcltk/tcl/blob/core-8-6-15/license.terms)
+- [OpenSSL 3.0.19 许可原文](https://github.com/openssl/openssl/blob/openssl-3.0.19/LICENSE.txt)
+
 ## 软件依赖与构建工具
 
 - [Python](https://www.python.org/) 及其随附的 Tcl/Tk 用于运行程序和绘制控制面板。
